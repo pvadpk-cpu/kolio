@@ -1,0 +1,35 @@
+<resources>
+    <string name="app_name">Folio</string>
+    <string name="auth_tagline">A quiet linen-bound diary for daily reflections, moods, and meaningful dates.</string>
+    <string name="auth_sign_in_google">Sign in with Google</string>
+    <string name="auth_privacy_note">Your pages stay private and synced to your Google account.</string>
+    <string name="nav_journal">Journal</string>
+    <string name="nav_calendar">Calendar</string>
+    <string name="nav_reminders">Reminders</string>
+    <string name="cd_open_alerts">Open unread alerts drawer</string>
+    <string name="cd_open_settings">Open backup and account settings</string>
+    <string name="cd_new_entry">Write new diary entry</string>
+    <string name="cd_search_entries">Search entries</string>
+    <string name="cd_clear_search">Clear search</string>
+    <string name="cd_prev_month">Previous month</string>
+    <string name="cd_next_month">Next month</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_delete_entry">Delete entry</string>
+    <string name="cd_edit_entry">Edit entry</string>
+    <string name="cd_export_ics">Export calendar invite</string>
+    <string name="empty_journal_title">Your first page awaits</string>
+    <string name="empty_journal_body">Capture a small moment, tag your mood, and start building your keepsake timeline.</string>
+    <string name="empty_search_title">No matching pages</string>
+    <string name="empty_search_body">Try another keyword or clear your mood filter to browse everything.</string>
+    <string name="empty_calendar_title">A quiet day</string>
+    <string name="empty_calendar_body">No entries or reminders on this date yet. Add a reflection or schedule an alert.</string>
+    <string name="empty_alerts_title">All caught up</string>
+    <string name="empty_alerts_body">Triggered reminders and On This Day memories will appear here so nothing is missed.</string>
+    <string name="notification_channel_name">Folio Reminders</string>
+    <string name="notification_channel_desc">Scheduled diary reminders and On This Day memory alerts</string>
+    <string name="backup_export_json">Export JSON Backup</string>
+    <string name="backup_restore_json">Restore from JSON</string>
+    <string name="export_ics_action">Export .ics</string>
+    <string name="on_this_day_label">On This Day</string>
+    <string name="sign_out">Sign out</string>
+</resources>

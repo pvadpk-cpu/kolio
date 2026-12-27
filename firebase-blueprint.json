@@ -1,0 +1,138 @@
+{
+  "entities": {
+    "DiaryEntry": {
+      "title": "DiaryEntry",
+      "description": "A user-owned journal entry with Markdown rich text, mood tag, date, tags, and reminder flag.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Entry title (1-160 characters)."
+        },
+        "content": {
+          "type": "string",
+          "description": "Markdown-formatted diary body text (0-20000 characters)."
+        },
+        "mood": {
+          "type": "string",
+          "enum": [
+            "joyful",
+            "calm",
+            "grateful",
+            "reflective",
+            "energetic",
+            "anxious",
+            "tired",
+            "inspired"
+          ],
+          "description": "Selected mood tag stored in lowercase."
+        },
+        "entryDate": {
+          "type": "string",
+          "description": "Entry calendar date formatted as YYYY-MM-DD."
+        },
+        "tags": {
+          "type": "array",
+          "description": "Bounded list of up to 8 short topic tags."
+        },
+        "hasReminder": {
+          "type": "boolean",
+          "description": "True when one or more reminders are attached to this entry."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp; clients must submit FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp; clients must submit FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "title",
+        "content",
+        "mood",
+        "entryDate",
+        "tags",
+        "hasReminder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ScheduledReminder": {
+      "title": "ScheduledReminder",
+      "description": "A scheduled or yearly On This Day reminder owned by a user, optionally linked to a diary entry.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Reminder title (1-160 characters)."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional reminder note (up to 1000 characters)."
+        },
+        "linkedEntryId": {
+          "type": "string",
+          "description": "Optional diary entry document ID linked to this reminder."
+        },
+        "triggerDate": {
+          "type": "string",
+          "description": "Scheduled calendar date formatted as YYYY-MM-DD."
+        },
+        "triggerTime": {
+          "type": "string",
+          "description": "Scheduled 24-hour local time formatted as HH:mm."
+        },
+        "triggerAtEpochMs": {
+          "type": "integer",
+          "description": "Computed trigger timestamp in epoch milliseconds."
+        },
+        "recurrence": {
+          "type": "string",
+          "enum": [
+            "once",
+            "yearly"
+          ],
+          "description": "Alert recurrence mode: once or yearly On This Day."
+        },
+        "alertRead": {
+          "type": "boolean",
+          "description": "Whether the user has read this reminder alert inside the Unread Alerts drawer."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp; clients must submit FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp; clients must submit FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "title",
+        "triggerDate",
+        "triggerTime",
+        "triggerAtEpochMs",
+        "recurrence",
+        "alertRead",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/entries/{entryId}": {
+      "schema": { "$ref": "#/entities/DiaryEntry" },
+      "description": "Per-user diary entries strictly isolated to the owning Firebase Auth UID."
+    },
+    "/users/{userId}/reminders/{reminderId}": {
+      "schema": { "$ref": "#/entities/ScheduledReminder" },
+      "description": "Per-user scheduled reminders and On This Day alerts strictly isolated to the owning Firebase Auth UID."
+    }
+  }
+}

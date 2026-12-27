@@ -1,0 +1,135 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidIsoDate(val) {
+      return val is string && val.size() == 10 && val.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
+    }
+
+    function isValidTime24(val) {
+      return val is string && val.size() == 5 && val.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+    }
+
+    function isValidMood(val) {
+      return val is string && val in [
+        'joyful',
+        'calm',
+        'grateful',
+        'reflective',
+        'energetic',
+        'anxious',
+        'tired',
+        'inspired'
+      ];
+    }
+
+    function isValidRecurrence(val) {
+      return val is string && val in ['once', 'yearly'];
+    }
+
+    function isValidDiaryEntry(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+             data.content is string && data.content.size() <= 20000 &&
+             isValidMood(data.mood) &&
+             isValidIsoDate(data.entryDate) &&
+             data.tags is list && data.tags.size() <= 8 &&
+             (data.tags.size() == 0 || (data.tags[0] is string && data.tags[0].size() <= 40)) &&
+             data.hasReminder is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidScheduledReminder(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+             (!('note' in data) || (data.note is string && data.note.size() <= 1000)) &&
+             (!('linkedEntryId' in data) || isValidId(data.linkedEntryId)) &&
+             isValidIsoDate(data.triggerDate) &&
+             isValidTime24(data.triggerTime) &&
+             data.triggerAtEpochMs is int && data.triggerAtEpochMs > 0 &&
+             isValidRecurrence(data.recurrence) &&
+             data.alertRead is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/entries/{entryId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(entryId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(entryId) &&
+                       incoming().keys().hasAll([
+                         'title', 'content', 'mood', 'entryDate', 'tags',
+                         'hasReminder', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'title', 'content', 'mood', 'entryDate', 'tags',
+                         'hasReminder', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidDiaryEntry(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(entryId) &&
+                       isValidDiaryEntry(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'content', 'mood', 'entryDate', 'tags',
+                         'hasReminder', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(entryId);
+    }
+
+    match /users/{userId}/reminders/{reminderId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(reminderId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(reminderId) &&
+                       incoming().keys().hasAll([
+                         'title', 'triggerDate', 'triggerTime', 'triggerAtEpochMs',
+                         'recurrence', 'alertRead', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'title', 'note', 'linkedEntryId', 'triggerDate', 'triggerTime',
+                         'triggerAtEpochMs', 'recurrence', 'alertRead', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidScheduledReminder(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(reminderId) &&
+                       isValidScheduledReminder(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'note', 'linkedEntryId', 'triggerDate', 'triggerTime',
+                         'triggerAtEpochMs', 'recurrence', 'alertRead', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(reminderId);
+    }
+  }
+}

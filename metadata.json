@@ -1,0 +1,6 @@
+{
+  "name": "Folio",
+  "description": "Warm paper-inspired diary and calendar with mood tags, rich text formatting, scheduled reminders, On This Day alerts, .ics export, and Google cloud sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
